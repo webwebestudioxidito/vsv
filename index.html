@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valeria Santoyo V. | VSV Arte en Diseño</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --vsv-rosa-palo: #D29B9B;
+            --vsv-dark-violet: #9400D3;
+            --vsv-bg: #fffcfb;
+            --vsv-orange: #E67E22;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--vsv-bg); 
+            scroll-behavior: smooth; 
+            overflow-x: hidden; 
+            color: #1a1a1a; 
+        }
+        .font-serif { font-family: 'Playfair Display', serif; }
+
+        /* --- MARIPOSAS VECTORIALES (VUELO TOTAL) --- */
+        .butterfly-world {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 40; 
+            overflow: hidden;
+        }
+        .butterfly {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            opacity: 0.5;
+            animation: butterfly-flight 25s linear infinite;
+            filter: drop-shadow(0 4px 10px rgba(148, 0, 211, 0.3));
+        }
+        @keyframes butterfly-flight {
+            0% { transform: translate(-15vw, 105vh) rotate(0deg) scale(0.8); }
+            25% { transform: translate(30vw, 30vh) rotate(25deg); }
+            50% { transform: translate(75vw, 75vh) rotate(-15deg); }
+            75% { transform: translate(95vw, 15vh) rotate(15deg); }
+            100% { transform: translate(120vw, 60vh) rotate(0deg) scale(1); }
+        }
+
+        /* --- HERO: VIDEO NÍTIDO --- */
+        .video-container { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+        .video-asset { width: 100%; height: 100%; object-fit: cover; filter: blur(4px) brightness(0.85); transform: scale(1.1); }
+        .video-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(148, 0, 211, 0.08), var(--vsv-bg)); z-index: 1; }
+        .hero-logo { width: 85vw; max-width: 650px; filter: drop-shadow(0 20px 60px rgba(0,0,0,0.2)); animation: logo-in 1.8s ease-out; }
+        @keyframes logo-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        /* --- GALERÍA DINÁMICA --- */
+        .gallery-shelf { width: 100%; overflow: hidden; display: flex; padding: 10px 0; }
+        .moving-track { display: flex; width: max-content; animation: slide-gallery 65s linear infinite; }
+        .moving-track:hover { animation-play-state: paused; }
+        @keyframes slide-gallery { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        
+        .piece-card {
+            width: 220px;
+            height: 300px;
+            margin: 0 12px;
+            border-radius: 40px;
+            border: 6px solid white;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+            background: #eee;
+        }
+        .piece-card:hover { transform: scale(1.08) translateY(-12px); border-color: var(--vsv-dark-violet); z-index: 50; }
+
+        /* --- UI & TEXTOS --- */
+        .page-content { display: none; }
+        .page-active { display: block; animation: page-in 0.8s ease-out; }
+        @keyframes page-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--vsv-rosa-palo), #E8B4B4);
+            color: white;
+            font-weight: 900;
+            box-shadow: 0 10px 30px rgba(210, 155, 155, 0.35);
+        }
+
+        .nav-link { 
+            font-weight: 700; 
+            color: var(--vsv-rosa-palo); 
+            opacity: 0.8; 
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover { opacity: 1; color: var(--vsv-dark-violet); }
+
+        /* --- LIGHTBOX MEJORADO --- */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 10, 30, 0.95); /* Fondo más oscuro para enfoque */
+            z-index: 2000;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+        .lb-content {
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 40px;
+            overflow: hidden;
+            max-width: 950px;
+            width: 100%;
+            max-height: 90vh;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        @media (min-width: 768px) { .lb-content { flex-direction: row; } }
+
+        /* Botón de cerrar fijo en el overlay */
+        .close-lb-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            z-index: 2100;
+            background: white;
+            color: var(--vsv-dark-violet);
+            padding: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        .close-lb-btn:hover { transform: rotate(90deg) scale(1.1); }
+
+        #navbar { z-index: 100; }
+    </style>
+</head>
+<body class="selection:bg-purple-100">
+
+    <div class="butterfly-world" id="butterfly-wrap"></div>
+
+    <!-- Navegación Boutique -->
+    <nav id="navbar" class="fixed w-full py-6 px-6 md:px-16 bg-white/90 backdrop-blur-lg border-b border-rose-50">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <button onclick="toggleMenu()" class="md:hidden text-violet-900 p-2 relative z-[120]">
+                <i data-lucide="menu" size="32"></i>
+            </button>
+            
+            <div class="hidden md:flex gap-10 flex-1">
+                <button onclick="showPage('home')" class="nav-link text-[10px] uppercase tracking-[0.4em] font-black" data-lang="navInicio">Inicio</button>
+                <button onclick="showPage('gallery')" class="nav-link text-[10px] uppercase tracking-[0.4em] font-black" data-lang="navColeccion">Colección</button>
+                <button onclick="showPage('mission')" class="nav-link text-[10px] uppercase tracking-[0.4em] font-black" data-lang="navMision">Misión</button>
+            </div>
+
+            <div class="cursor-pointer" onclick="showPage('home')">
+                <img src="logo.png" alt="VSV" class="h-10 md:h-12">
+            </div>
+
+            <div class="flex-1 flex justify-end items-center gap-8">
+                <button onclick="showPage('about')" class="nav-link hidden md:block text-[10px] uppercase tracking-[0.4em] font-black" data-lang="navValeria">Valeria</button>
+                <button onclick="showPage('contact')" class="nav-link hidden md:block text-[10px] uppercase tracking-[0.4em] font-black" data-lang="navContacto">Contacto</button>
+                <button onclick="toggleLang()" id="langBtn" class="bg-violet-700 text-white px-5 py-2 rounded-full text-[9px] font-black tracking-widest transition-all relative z-[120]">English</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Menú Móvil -->
+    <div id="mobileMenu" class="fixed inset-0 z-[150] bg-white hidden flex-col p-10">
+        <div class="flex justify-between items-center mb-16">
+            <img src="logo.png" alt="Logo" class="h-10">
+            <button onclick="toggleMenu()" class="p-3 bg-rose-50 text-violet-900 rounded-full"><i data-lucide="x" size="32"></i></button>
+        </div>
+        <nav class="flex flex-col gap-10 text-5xl font-serif italic text-violet-900/30">
+            <button onclick="showPage('home')" data-lang="navInicio">Inicio</button>
+            <button onclick="showPage('gallery')" data-lang="navColeccion">Colección</button>
+            <button onclick="showPage('mission')" data-lang="navMision">Misión</button>
+            <button onclick="showPage('about')" data-lang="navValeria">Valeria</button>
+            <button onclick="showPage('contact')" data-lang="navContacto">Contacto</button>
+        </nav>
+    </div>
+
+    <!-- SECCIÓN: INICIO -->
+    <section id="home" class="page-content page-active">
+        <div class="relative h-screen flex flex-col items-center justify-center text-center px-6 overflow-hidden">
+            <div class="video-container">
+                <video id="vsvVideo" autoplay muted loop playsinline class="video-asset"><source src="fondovid.mp4" type="video/mp4"></video>
+                <div class="video-overlay"></div>
+            </div>
+            
+            <div class="relative z-20">
+                <img src="logo.png" alt="VSV Logo" class="hero-logo mb-14 mx-auto">
+                <button onclick="showPage('gallery')" class="px-16 py-5 btn-gold uppercase text-[12px] tracking-[0.6em] rounded-full shadow-2xl active:scale-95 transition-all" data-lang="heroBtn">
+                    Explorar Universo
+                </button>
+            </div>
+        </div>
+        <vsv-footer></vsv-footer>
+    </section>
+
+    <!-- SECCIÓN: MISIÓN -->
+    <section id="mission" class="page-content pt-40 pb-24 bg-white">
+        <div class="max-w-6xl mx-auto px-6 text-center">
+            <div class="mb-10 flex justify-center text-[#D29B9B] opacity-70"><i data-lucide="sparkles" size="48"></i></div>
+            <h2 class="text-[#D29B9B] text-4xl md:text-5xl font-serif italic leading-snug font-extrabold mb-10 max-w-4xl mx-auto drop-shadow-sm" data-lang="heroFrase">
+                "Hecha a mano, pensada con el corazón. Una joya que lleva consigo la energía de lo auténtico."
+            </h2>
+            <div class="h-1 w-24 bg-violet-50 mx-auto mt-10 rounded-full mb-24"></div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+                <div class="bg-violet-50/50 p-12 md:p-16 rounded-[60px] border border-violet-100 shadow-sm text-left">
+                    <h3 class="text-3xl font-serif italic text-[#9400D3] mb-8 font-extrabold" data-lang="misionTitle">Misión</h3>
+                    <p class="text-gray-600 text-lg leading-relaxed font-light text-justify" data-lang="misionText1">
+                        Crear joyería artesanal de alta calidad que trascienda lo estético, fusionando materiales nobles y piedras semipreciosas en diseños <span class="text-[#9400D3] font-bold italic">modernos, coquetos y femeninos</span>.
+                    </p>
+                </div>
+
+                <div class="bg-rose-50/20 p-12 md:p-16 rounded-[60px] border border-rose-100 shadow-sm text-left">
+                    <h3 class="text-3xl font-serif italic text-[#D29B9B] mb-8 font-extrabold" data-lang="visionTitle">Visión</h3>
+                    <p class="text-gray-600 text-lg leading-relaxed font-light text-justify" data-lang="visionText1">
+                        Consolidarnos como una marca referente en el diseño de joyería con intención en México, reconocida por la <span class="text-[#D29B9B] font-bold">elegancia y la calidez</span> de nuestras creaciones. 
+                    </p>
+                </div>
+            </div>
+        </div>
+        <vsv-footer></vsv-footer>
+    </section>
+
+    <!-- SECCIÓN: COLECCIÓN -->
+    <section id="gallery" class="page-content pt-40 pb-20 bg-white">
+        <div class="text-center mb-16 px-6">
+            <h3 id="galleryTitle" class="text-6xl md:text-8xl font-serif italic text-[#D29B9B] font-black mb-8 tracking-tighter" data-lang="galleryTitle">Galería VSV</h3>
+            <div class="flex justify-center gap-10 mb-12">
+                <button id="btnEllas" onclick="filterGallery('ellas')" class="text-[11px] font-black uppercase tracking-[0.4em] border-b-2 border-[#D29B9B] pb-2 text-[#D29B9B]">Para Ellas</button>
+                <button id="btnEllos" onclick="filterGallery('ellos')" class="text-[11px] font-black uppercase tracking-[0.4em] text-gray-300 hover:text-violet-300 pb-2">Para Ellos</button>
+            </div>
+        </div>
+        <div id="galleryContainer"></div>
+        <vsv-footer></vsv-footer>
+    </section>
+
+    <!-- SECCIÓN: VALERIA -->
+    <section id="about" class="page-content pt-40 pb-24 px-6 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+            <div class="relative group">
+                <div class="absolute inset-0 bg-rose-50 rounded-[120px] rotate-3 -z-10 opacity-80"></div>
+                <div class="max-w-[500px] mx-auto"><img src="valeria.png" alt="Valeria" class="w-full h-auto object-cover rounded-[120px] shadow-2xl border-[15px] border-white" onerror="this.src='https://images.unsplash.com/photo-1544005313-94ddf0286df2'"></div>
+            </div>
+            <div class="lg:pl-10">
+                <span class="text-[#D29B9B] font-serif italic text-2xl mb-4 block tracking-wide" data-lang="navValeria">La Diseñadora</span>
+                <h2 class="text-7xl md:text-8xl font-serif italic mb-10 text-[#D29B9B] font-black leading-none">Valeria <br> Santoyo V.</h2>
+                
+                <div class="space-y-10">
+                    <div class="border-l-4 border-[#E67E22] pl-8 italic text-gray-700 text-xl leading-relaxed" data-lang="aboutQuote">
+                        "Lo que diseño no son solo accesorios, son fragmentos de historias entrelazados con el alma y la gran belleza de la naturaleza para llegar hasta tus manos"
+                    </div>
+                    
+                    <p class="text-gray-500 text-lg leading-relaxed font-normal text-justify" data-lang="aboutBio">
+                        Valeria Santoyo V. fusiona lo juvenil con lo sofisticado. Su arte saca nuestro lado más femenino y auténtico, piezas para brillar con elegancia y propósito. Un tributo a lo clásico, pero siempre con ese toque <span class="text-[#9400D3] font-bold">coqueto</span> y moderno que hace a cada pieza inolvidable.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <vsv-footer></vsv-footer>
+    </section>
+
+    <!-- SECCIÓN: CONTACTO -->
+    <section id="contact" class="page-content pt-40 pb-24 px-6 max-w-6xl mx-auto">
+        <div class="bg-white rounded-[80px] shadow-2xl overflow-hidden border border-violet-100 flex flex-col lg:flex-row">
+            <div class="lg:w-2/5 bg-[#9400D3] p-16 text-white flex flex-col justify-center">
+                <h2 id="contactTitle" class="text-6xl font-serif italic mb-8 font-bold leading-tight text-white" data-lang="contactTitle">Hablemos</h2>
+                <div class="space-y-10">
+                    <a href="https://wa.me/5215543725613" target="_blank" class="flex items-center gap-6 group">
+                        <div class="w-14 h-14 bg-white/20 text-white rounded-full flex items-center justify-center group-hover:bg-green-500 transition-all shadow-lg"><i data-lucide="message-circle" size="30"></i></div>
+                        <div><p class="text-[10px] uppercase tracking-widest text-violet-100/60 font-black mb-1">WhatsApp</p><p class="tracking-widest text-sm font-bold">+52 1 55 4372 5613</p></div>
+                    </a>
+                    <a href="https://www.instagram.com/vsv.arteendiseno/" target="_blank" class="flex items-center gap-6 group">
+                        <div class="w-14 h-14 bg-white/20 text-white rounded-full flex items-center justify-center group-hover:bg-rose-400 transition-all shadow-lg"><i data-lucide="instagram" size="30"></i></div>
+                        <div><p class="text-[10px] uppercase tracking-widest text-violet-100/60 font-black mb-1">Instagram</p><p class="tracking-widest text-sm font-bold">@VSV.ARTEENDISENO</p></div>
+                    </a>
+                </div>
+            </div>
+            <div class="lg:w-3/5 p-16 md:p-24 space-y-12 bg-white text-violet-900">
+                <div><label class="text-[11px] font-black uppercase tracking-widest text-[#D29B9B] block mb-4" data-lang="formName">Tu Nombre</label><input type="text" id="waN" class="w-full border-b-2 border-violet-50 py-4 focus:border-[#9400D3] outline-none text-xl font-bold"></div>
+                <div><label class="text-[11px] font-black uppercase tracking-widest text-[#D29B9B] block mb-4" data-lang="formMsg">Mensaje</label><textarea id="waM" class="w-full border-b-2 border-violet-50 py-4 focus:border-[#9400D3] outline-none h-32 resize-none text-xl font-bold"></textarea></div>
+                <button onclick="sendWA()" class="w-full py-6 rounded-full bg-[#9400D3] text-white uppercase text-[12px] tracking-[0.5em] font-black hover:scale-105 transition-all shadow-xl shadow-violet-200" data-lang="formBtn">Enviar a WhatsApp</button>
+            </div>
+        </div>
+        <vsv-footer></vsv-footer>
+    </section>
+
+    <!-- Visualizador Lightbox -->
+    <div id="lightbox" onclick="closeBox()">
+        <!-- Botón de Cerrar Flotante para el Lightbox -->
+        <button class="close-lb-btn" onclick="closeBox()">
+            <i data-lucide="x" size="28"></i>
+        </button>
+
+        <div class="lb-content" onclick="event.stopPropagation()">
+            <div class="w-full md:w-1/2 h-[400px] md:h-auto bg-gray-100 relative">
+                <img src="" id="lightboxImg" class="w-full h-full object-cover">
+            </div>
+            <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center bg-white">
+                <p class="text-[10px] uppercase tracking-widest font-black text-rose-400 mb-2" id="lbTag">VSV ARTE EN DISEÑO</p>
+                <h4 class="text-4xl font-serif italic text-violet-950 mb-6 font-black leading-tight" id="lbTitle">Pieza de Autor</h4>
+                <p class="text-gray-500 text-lg leading-relaxed mb-10 italic font-light whitespace-pre-wrap" id="lbDesc">Cada creación de VSV es una pieza única, diseñada con el alma y fabricada a mano.</p>
+                <button id="lbBtn" class="w-full py-5 rounded-full bg-[#9400D3] text-white uppercase text-[11px] tracking-[0.4em] font-black hover:scale-105 transition-all flex items-center justify-center gap-3">
+                    <i data-lucide="message-circle" size="20"></i> Preguntar disponibilidad
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WhatsApp Flotante -->
+    <a href="https://wa.me/5215543725613" target="_blank" class="fixed bottom-10 right-10 z-[150] bg-green-500 text-white p-5 rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all"><i data-lucide="message-circle" size="32"></i></a>
+
+    <script>
+        lucide.createIcons();
+
+        // 1. FOOTER PERSISTENTE
+        class VSVFooter extends HTMLElement {
+            connectedCallback() {
+                this.innerHTML = `
+                    <footer class="py-24 px-10 border-t border-rose-50 bg-white text-center mt-20 relative">
+                        <p class="text-[11px] text-[#9400D3] uppercase tracking-[0.8em] font-black mb-12 italic">Valeria Santoyo V.</p>
+                        <div class="flex justify-center gap-14 mb-20">
+                            <a href="https://www.instagram.com/vsv.arteendiseno/" target="_blank" class="text-violet-300 hover:text-violet-600 transition-all transform hover:scale-125"><i data-lucide="instagram" size="32"></i></a>
+                            <a href="https://wa.me/5215543725613" target="_blank" class="text-violet-300 hover:text-green-500 transition-all transform hover:scale-125"><i data-lucide="message-circle" size="32"></i></a>
+                            <a href="https://www.facebook.com/vsvbolsasyaccesorios/photos" target="_blank" class="text-violet-300 hover:text-blue-500 transition-all transform hover:scale-125"><i data-lucide="facebook" size="32"></i></a>
+                        </div>
+                        <p class="text-[10px] uppercase tracking-[0.4em] text-gray-300 font-black">© 2024 VSV ARTE EN DISEÑO • HECHO CON EL ALMA</p>
+                    </footer>
+                `; lucide.createIcons();
+            }
+        }
+        customElements.define('vsv-footer', VSVFooter);
+
+        // 2. TRADUCCIONES ACTUALIZADAS
+        let currentLang = 'es';
+        const texts = {
+            es: { 
+                navInicio: "Inicio", navColeccion: "Colección", navMision: "Misión", navValeria: "Valeria", navContacto: "Contacto", 
+                heroBtn: "Explorar Universo", 
+                galleryTitle: "Galería VSV", 
+                contactTitle: "Hablemos", 
+                formName: "Tu Nombre", formMsg: "Mensaje", formBtn: "Enviar a WhatsApp", langBtn: "English", 
+                heroFrase: '"Hecha a mano, pensada con el corazón. Una joya que lleva consigo la energía de lo auténtico."',
+                misionTitle: "Misión",
+                misionText1: 'Crear joyería artesanal de alta calidad que trascienda lo estético, fusionando materiales nobles y piedras semipreciosas en diseños <span class="text-[#9400D3] font-bold italic">modernos, coquetos y femeninos</span>.',
+                visionTitle: "Visión",
+                visionText1: 'Consolidarnos como una marca referente en el diseño de joyería con intención en México, reconocida por la <span class="text-[#D29B9B] font-bold">elegancia y la calidez</span> de nuestras creaciones.',
+                aboutQuote: '"Lo que diseño no son solo accesorios, son fragmentos de historias entrelazados con el alma y la gran belleza de la naturaleza para llegar hasta tus manos"',
+                aboutBio: "Valeria Santoyo V. fusiona lo juvenil con lo sofisticado. Su arte saca nuestro lado más femenino y auténtico, piezas para brillar con elegancia y propósito. Un tributo a lo clásico, pero siempre con ese toque <span class='text-[#9400D3] font-bold'>coqueto</span> y moderno que hace a cada pieza inolvidable.",
+                btnEllas: "Para Ellas", btnEllos: "Para Ellos"
+            },
+            en: { 
+                navInicio: "Home", navColeccion: "Collection", navMision: "Mission", navValeria: "Valeria", navContacto: "Contact", 
+                heroBtn: "Explore Universe", 
+                galleryTitle: "VSV Gallery", 
+                contactTitle: "Let's Talk", 
+                formName: "Name", formMsg: "Message", formBtn: "Send WhatsApp", langBtn: "Español",
+                heroFrase: '"Handmade, thought with the heart. A jewel that carries with it the energy of the authentic."',
+                misionTitle: "Mission",
+                misionText1: 'Creating high-quality handcrafted jewelry that transcends aesthetics, merging noble materials and gemstones in <span class="text-[#9400D3] font-bold italic">modern, flirty and feminine</span> designs.',
+                visionTitle: "Vision",
+                visionText1: 'To establish ourselves as a leading brand in intentional jewelry design in Mexico, recognized for the <span class="text-[#D29B9B] font-bold">elegance and warmth</span> of our creations.',
+                aboutQuote: '"What I design are not just accessories, they are fragments of stories intertwined with the soul and the great beauty of nature to reach your hands"',
+                aboutBio: "Valeria Santoyo V. merges youth with sophistication. Her art brings out our most feminine and authentic side, pieces to shine with elegance and purpose. A tribute to the classic, but always with that <span class='text-[#9400D3] font-bold'>flirty</span> and modern touch that makes every piece unforgettable.",
+                btnEllas: "For Her", btnEllos: "For Him"
+            }
+        };
+
+        function toggleLang() {
+            currentLang = currentLang === 'es' ? 'en' : 'es';
+            const t = texts[currentLang];
+            document.querySelectorAll('[data-lang]').forEach(el => {
+                const key = el.getAttribute('data-lang');
+                if (t[key]) el.innerHTML = t[key];
+            });
+            document.getElementById('langBtn').innerText = t.langBtn;
+        }
+
+        // 3. MARIPOSAS MULTICOLOR VISIBLES
+        function initButterflies() {
+            const wrap = document.getElementById('butterfly-wrap');
+            const colors = ['invert(65%) sepia(50%) saturate(500%) hue-rotate(320deg)','invert(25%) sepia(90%) saturate(2000%) hue-rotate(250deg)','invert(60%) sepia(85%) saturate(700%) hue-rotate(335deg)','invert(60%) sepia(70%) saturate(1000%) hue-rotate(15deg)'];
+            for(let i=0; i<18; i++) {
+                const b = document.createElement('img');
+                b.src = 'vsv-vector.svg'; b.className = 'butterfly';
+                b.style.left = Math.random() * 100 + 'vw'; b.style.top = Math.random() * 100 + 'vh';
+                b.style.animationDelay = (Math.random() * -30) + 's'; b.style.animationDuration = (20 + Math.random() * 20) + 's';
+                b.style.filter = colors[Math.floor(Math.random() * colors.length)] + ' brightness(1.1)';
+                wrap.appendChild(b);
+            }
+        }
+
+        // 4. CATÁLOGO COMPLETO ACTUALIZADO
+        const catalogData = {
+            "001": { "name": "Pulsera de Fe y Protección", "desc": "Lleva contigo un símbolo de guía y fortaleza. Esta pieza exclusiva combina la elegancia atemporal del negro y el dorado con el corazón de la oración más universal, diseñada para ser un recordatorio constante de paz y protección en tu día a día.\n\nSignificado de sus Elementos\n\nÓnix Facetado (Tonos Negro y Dorado): Conocida como una piedra de protección extrema, el Ónix absorbe y transforma la energía negativa. Sus facetas reflejan destellos dorados que simbolizan la luz que siempre surge aun en los momentos de oscuridad, aportando determinación y perseverancia.\n\nHematita: Esta piedra se vincula con el enraizamiento y la estabilidad. Ayuda a mantener la mente clara y los pies sobre la tierra, fortaleciendo la confianza en uno mismo.\n\nChapa de Oro y Dije de Corazón: El oro representa la pureza y lo divino. El dije central, grabado con la oración del Padre Nuestro, convierte esta joya en un amuleto de fe, recordándonos que el amor y la guía espiritual siempre nos acompañan.\n\n$350.00", "gender": "ellas" },
+            "002": { "name": "Sagrado Corazón", "desc": "Esta pieza de VSV ARTE EN DISEÑO captura la esencia de la luz a través de sus cristales tornasol, que reflejan destellos multidimensionales con cada movimiento. El diseño fluye entre la elegancia y la modernidad, integrando separadores dorados que guían la mirada hacia el protagonista: un dije de Corazón Sagrado en un vibrante rosa neón. Es una pulsera diseñada para quienes buscan un accesorio que no solo decore, sino que cobre vida propia bajo el sol.\n\nSignificado de los Elementos\n\nCristales Tornasol: Representan la adaptabilidad y la magia. Al reflejar múltiples colores, simbolizan la capacidad de ver la belleza en todas las facetas de la vida y la transformación constante de nuestra propia luz interior.\n\nEl Sagrado Corazón: Un símbolo ancestral de protección, devoción y amor infinito. En este diseño, actúa como un ancla de fuerza emocional y espiritual.\n\nFondo Rosa Neón: Aporta una energía de audacia y alegría contemporánea, rompiendo con lo tradicional para celebrar una personalidad vibrante y decidida.\n\nAcabados en Chapa de Oro: Simbolizan el éxito y la pureza, elevando la pieza a la categoría de un talismán de lujo artesanal\n\n$220.00", "gender": "ellas" },
+            "003": { "name": "Pulsera de la Suerte 🍀", "desc": "Esta pieza no es solo un accesorio; es un amuleto de protección y prosperidad diseñado para quienes buscan equilibrio y buena fortuna en su día a día. Su estilo vibrante en rojo, negro y dorado proyecta una energía de seguridad y éxito.\n\nSignificado de sus Elementos\n\nEl Maneki-neko (Gatito de la Suerte): Es el protagonista absoluto. En esta versión roja, simboliza la protección contra la mala suerte y la enfermedad. Su mano levantada está invitando a la entrada de la prosperidad y los buenos clientes.\n\nLas Cuentas Rojas: Representan la vitalidad, la pasión y la energía del fuego. En muchas culturas, el rojo es el color protector por excelencia para alejar las \"malas vibras\".\n\nLas Cuentas Negras: Simbolizan la elegancia, el misterio y, sobre todo, la protección. El negro actúa como un escudo que absorbe las energías negativas antes de que lleguen a ti.\n\nDetalles Dorados: El oro es el color universal de la abundancia y la riqueza. Los acentos dorados en la pulsera buscan atraer el éxito material y el brillo personal.\n\n$200.00", "gender": "ellas" },
+            "004": { "name": "Pulsera de Fe y Protección", "desc": "Lleva contigo un símbolo de guía y fortaleza. Esta pieza exclusiva combina la elegancia atemporal del negro y el dorado con el corazón de la oración más universal, diseñada para ser un recordatorio constante de paz y protección en tu día a día.\n\n$350.00", "gender": "ellas" },
+            "005": { "name": "Collar Perlas Flotantes", "desc": "Collar elaborado en 3 hilos con cristales a tu elección (azul, rojo, lila, rosa, negro), con acabados en chapa de oro y perlas sintéticas.\n\n$200.00", "gender": "ellas" },
+            "006": { "name": "Sagrado Corazón", "desc": "Esta pieza de VSV ARTE EN DISEÑO captura la esencia de la luz a través de sus cristales tornasol, que reflejan destellos multidimensionales con cada movimiento.\n\n$220.00", "gender": "ellas" },
+            "007": { "name": "Pulsera Hamsa: Protección y Serenidad", "desc": "Lleva contigo un amuleto de paz y equilibrio. Esta pulsera de la colección VSV Arte en Diseño ha sido creada para la mujer que busca accesorios con propósito, combinando la belleza orgánica de la piedra con el brillo del oro.\n\n$250.00", "gender": "ellas" },
+            "008": { "name": "Perla Azul Barroca", "desc": "Esta exclusiva pulsera está elaborada con perlas barrocas dentadas en un cautivador tono azul eléctrico satinado. Su estructura orgánica y texturizada rompe con lo tradicional, ofreciendo un estilo vanguardista y sofisticado.\n\n$300.00", "gender": "ellas" },
+            "009": { "name": "Perla Estrella", "desc": "Pulsera elaborada con perla cultivada en tonos verde, acompañada de hematita dorada y dije en forma de estrella en chapa de oro.\n\n$300.00", "gender": "ellas" },
+            "010": { "name": "Pulsera Hamsa Turquesa", "desc": "Lleva contigo un amuleto de paz y equilibrio. Esta pulsera de la colección VSV Arte en Diseño ha sido creada para la mujer que busca accesorios con propósito.", "gender": "ellas" },
+            "011": { "name": "Elegancia Orgánica", "desc": "Está compuesta por cuentas alargadas de Ágata en una paleta que transita desde el terracota vibrante hasta tonos miel y café translúcido. Cada piedra está delicadamente separada por detalles en chapa de oro italiana.\n\n$300.00", "gender": "ellas" },
+            "012": { "name": "Elegancia Ancestral", "desc": "Esta pieza de VSV Arte en Diseño destaca por el uso de Ágata Africana en cortes irregulares y orgánicos. La textura única de la piedra, con sus vetas profundas y contrastes.", "gender": "ellas" },
+            "015": { "name": "Esencia de la Tierra", "desc": "Esta pieza exclusiva destaca por sus grandes piedras de Jaspe Dendrítico en corte ovalado, cada una con un patrón único que recuerda a paisajes invernales.", "gender": "ellas" },
+            "016": { "name": "Summer Vibes & Daisy Dreams 🌼", "desc": "Dale un toque de color y frescura a tu outfit con nuestra pulsera de doble hilo. Una combinación audaz de perlitas en tonos turquesa, fucsia y violeta que celebran la feminidad.", "gender": "ellas" },
+            "017": { "name": "Pulsera amor y brillo púrpura", "desc": "Luce la combinación perfecta entre sofisticación y brillo. Esta pulsera está elaborada con finos cristales facetados en tonos purpura.", "gender": "ellas" },
+            "019": { "name": "Cielo & Tierra", "desc": "Lleva contigo la esencia de la serenidad y la elegancia natural. Esta pieza exclusiva de VSV Arte en Diseño ha sido creada para la mujer que valora lo auténtico.", "gender": "ellas" },
+            "020": { "name": "Perlas de ternura y elegancia!", "desc": "La elegancia está en los detalles ✨ Dale un toque de sofisticación a tu outfit diario con nuestra nueva pulsera de VSV ARTE EN DISEÑO.", "gender": "ellas" },
+            "022": { "name": "Pulsera amor y brillo", "desc": "Dale un toque de distinción a tu outfit con esta exclusiva pulsera de nuestra colección. Elaborada meticulosamente con cristales facetados.", "gender": "ellas" },
+            "025": { "name": "Fuerza Espartana", "desc": "Piedra Volcánica (Lava), Hematita y Dije Central de casco de guerrero espartano en acabado plata con detalles de micro-pavé.", "gender": "ellas" },
+            "027": { "name": "Mamá", "desc": "Dile cuánto la amas sin decir una sola palabra. Nuestra pulsera combina la delicadeza de los cristales en tono lavanda con un mensaje: \"Mami te quiero\".", "gender": "ellas" },
+            "029": { "name": "Guerrero Verde!", "desc": "Combina la textura ruda de la piedra volcánica con el brillo místico de la hematita, malaquita, coronada por un casco espartano.", "gender": "ellas" },
+            "030": { "name": "Trasforma tu esencia", "desc": "Como la mariposa, este collar representa la evolución y la belleza en cada etapa.", "gender": "ellas" },
+            "031": { "name": "Armadura Dorada", "desc": "La verdadera elegancia se encuentra en los detalles. Nuestras pulseras no compiten con el resto del atuendo, lo elevan.", "gender": "ellas" },
+            "032": { "name": "Mexico Chingon", "desc": "Esta pieza artesanal destaca por su explosión de color y texturas. Está compuesta por cuentas de polímero con diseños caleidoscópicos.", "gender": "ellas" },
+            "034": { "name": "Collar Turquesa Selenita", "desc": "Este collar de doble nivel es una oda a la naturaleza y al diseño artesanal.", "gender": "ellas" },
+            "036": { "name": "Turquesa amor y Paz", "desc": "Añade un toque de elegancia natural a tu cuello con este hermoso collar de turquesa.", "gender": "ellas" },
+            "037": { "name": "Alegría Turquesa", "desc": "Esta pieza artesanal combina la serenidad de la piedra turquesa con el toque lúdico y fresco de una margarita.", "gender": "ellas" },
+            "039": { "name": "Jardín en tu muñeca", "desc": "Dale un toque de color y elegancia a tu día con nuestra pulsera artesanal. Cada cuenta de arcilla polimérica ha sido diseñada con delicados patrones florales.", "gender": "ellas" },
+            "040": { "name": "Serenidad en tu muñeca", "desc": "Este brazalete de Amatista auténtica ha sido diseñado para la mujer que busca un equilibrio entre el lujo artesanal y la belleza natural.", "gender": "ellas" },
+            "042": { "name": "Pulsera Hello Kitty", "desc": "¡Lleva el brillo de Hello Kitty contigo! Triple brillo: Al ser de tres hilos, luce mucho más en la muñeca.", "gender": "ellas" },
+            "043": { "name": "Azul Profundo", "desc": "Descubre el equilibrio perfecto entre el diseño artesanal y la energía natural. Nuestro brazalete de Sodalita es una pieza de intención.", "gender": "ellas" },
+            "044": { "name": "Onix Dualidad", "desc": "Onix negro auténtico con un corte cúbico contemporáneo. Medalla de San Benito en chapa de oro.", "gender": "ellas" },
+            "048": { "name": "Brazalete Negro", "desc": "Brazalete en chapa de oro, grabado con flores en color blanco", "gender": "ellas" },
+            "049": { "name": "Brazalete Blanco", "desc": "Brazalete en chapa de oro, grabado con flores en color blanco", "gender": "ellas" },
+            "050": { "name": "Pulsera Corazón", "desc": "Pulsera elaborada con cristales en tonos rojos, acompañada de hematita en forma de cuadros.", "gender": "ellas" },
+            "051": { "name": "Sofisticación en cada eslabón.", "desc": "Esta pulsera de cadena estilo \"Grumet\" en chapa de oro es la definición de elegancia moderna. $200.00", "gender": "ellas" },
+            "052": { "name": "Colección Brillo y Esencia", "desc": "Elaborada con un cordón de finos cristales que capturan la luz con cada movimiento. $180.00", "gender": "ellas" },
+            "063": { "name": "Collar Ágata Colores", "desc": "Este collar es una oda a la versatilidad de la ágata, con una secuencia de piedras pulidas. $500.00", "gender": "ellas" },
+            "068": { "name": "Alma de Guerrera", "desc": "Ónix negro y hematita, centrados por nuestra emblemática pieza central de calavera. $300.00", "gender": "ellas" },
+            
+            // CABALLEROS
+            "023": { "name": "Armadura Dorada I", "desc": "La verdadera elegancia se encuentra en los detalles. Nuestras pulseras no compiten con el resto del atuendo, lo elevan. Textura ruda de la piedra volcánica con el brillo místico de la hematita.", "gender": "ellos" },
+            "024": { "name": "Fuerza Espartana", "desc": "Lava y hematita metálica con casco acabado plata micro-pavé. Un recordatorio de su propio poder personal.", "gender": "ellos" },
+            "026": { "name": "Armadura Dorada II", "desc": "Nuestras pulseras denotan carácter y atención al detalle en el hombre contemporáneo. Casco espartano en chapa de oro.", "gender": "ellos" },
+            "028": { "name": "Guerrero Verde Malaquita", "desc": "Piedra volcánica, hematita y malaquita para transformación y éxito. Elegancia ruda para el hombre moderno.", "gender": "ellos" }
+        };
+
+        function buildGallery(filter = 'ellas') {
+            const container = document.getElementById('galleryContainer');
+            container.innerHTML = '';
+            const filteredKeys = Object.keys(catalogData).filter(key => catalogData[key].gender === filter);
+            const shuffled = [...filteredKeys].sort(() => Math.random() - 0.5);
+            const numRows = filter === 'ellas' ? 4 : 1; 
+            const chunkSize = Math.ceil(shuffled.length / numRows);
+
+            for (let i = 0; i < numRows; i++) {
+                const chunk = shuffled.slice(i * chunkSize, (i + 1) * chunkSize);
+                if (chunk.length === 0) continue;
+                const row = document.createElement('div'); row.className = 'gallery-row';
+                const track = document.createElement('div'); track.className = 'moving-track';
+                if(i % 2 !== 0) track.style.animationDirection = 'reverse';
+                const renderList = chunk.length > 3 ? [...chunk, ...chunk] : chunk;
+                track.innerHTML = renderList.map(num => `<div class="piece-card" onclick="openBox('${num}')"><img src="pics/VSV${num}.jpg" class="w-full h-full object-cover" loading="lazy" onerror="this.parentElement.style.display='none'"></div>`).join('');
+                row.appendChild(track); container.appendChild(row);
+            }
+        }
+
+        function filterGallery(type) {
+            document.getElementById('btnEllas').className = type === 'ellas' ? "text-[11px] font-black uppercase tracking-[0.4em] border-b-2 border-[#D29B9B] pb-2 text-[#D29B9B]" : "text-[11px] font-black uppercase tracking-[0.4em] text-gray-300 hover:text-violet-300 transition-all pb-2";
+            document.getElementById('btnEllos').className = type === 'ellos' ? "text-[11px] font-black uppercase tracking-[0.4em] border-b-2 border-[#D29B9B] pb-2 text-[#D29B9B]" : "text-[11px] font-black uppercase tracking-[0.4em] text-gray-300 hover:text-violet-300 transition-all pb-2";
+            buildGallery(type);
+        }
+
+        function openBox(num) {
+            const l = document.getElementById('lightbox');
+            const data = catalogData[num] || { name: "Pieza VSV " + num, desc: "Cada creación de VSV es una pieza única, diseñada con el alma y fabricada a mano." };
+            document.getElementById('lightboxImg').src = `pics/VSV${num}.jpg`;
+            document.getElementById('lbTitle').innerText = data.name;
+            document.getElementById('lbDesc').innerText = data.desc;
+            document.getElementById('lbTag').innerText = data.gender === "ellos" ? "COLECCIÓN CABALLEROS" : "COLECCIÓN DAMAS";
+            document.getElementById('lbBtn').onclick = () => window.open(`https://wa.me/5215543725613?text=${encodeURIComponent('Hola Valeria! Me interesó esta pieza de tu web: '+data.name+' (Ref: VSV'+num+')')}`, '_blank');
+            l.style.display = 'flex'; document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeBox() { 
+            document.getElementById('lightbox').style.display = 'none'; 
+            document.body.style.overflow = 'auto'; 
+        }
+
+        // 5. LÓGICA GENERAL
+        function showPage(id) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('page-active'));
+            document.getElementById(id).classList.add('page-active');
+            window.scrollTo({top: 0, behavior: 'smooth'}); toggleMenu(false);
+        }
+
+        function toggleMenu(s) {
+            const m = document.getElementById('mobileMenu');
+            if (s === false) m.classList.add('hidden');
+            else m.classList.toggle('hidden');
+        }
+
+        function sendWA() {
+            const n = document.getElementById('waN').value; const m = document.getElementById('waM').value;
+            if(!n || !m) return;
+            window.open(`https://wa.me/5215543725613?text=${encodeURIComponent('Hola Valeria! Soy '+n+'. Vi tu boutique web y quería consultarte: '+m)}`, '_blank');
+        }
+
+        window.onload = () => {
+            const v = document.getElementById('vsvVideo'); if(v) v.playbackRate = 0.35;
+            initButterflies(); buildGallery('ellas');
+        };
+    </script>
+</body>
+</html>
